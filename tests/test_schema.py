@@ -23,9 +23,20 @@ def _student(email="a@x.test", sid="S1"):
     return u
 
 
+
 def test_all_16_tables_exist(app):
     names = set(db.inspect(db.engine).get_table_names())
-    assert len(names) == 16 and {"complaint", "detection_results", "priority_alert"} <= names
+
+    # Exclude Alembic's migration-tracking table
+    application_tables = names - {"alembic_version"}
+
+    assert len(application_tables) == 16
+    assert {
+        "complaint",
+        "detection_results",
+        "priority_alert",
+    } <= application_tables
+
 
 
 def test_email_is_unique(app):
